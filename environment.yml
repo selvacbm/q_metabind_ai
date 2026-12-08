@@ -1,0 +1,45 @@
+# Pinned environment for exact reproduction of the published results.
+#
+#   conda env create -f environment.yml
+#   conda activate qmetabind
+#   bash scripts/run_all.sh /path/to/q_metabind_ai
+#
+# Use miniforge3, not Anaconda. conda-forge supplies native arm64 builds of
+# xtb, Open Babel and PDB2PQR; an x86_64 Anaconda will run them under Rosetta.
+#
+# Resolved and verified on macOS 26 (Apple Silicon, osx-arm64), December 2026.
+#
+# The GFN2-xTB energies are produced by xtb 6.8.0 built against tblite 0.8.0,
+# dftd4 4.3.1, simple-dftd3 1.7.0, mctc-lib 0.7.0 and multicharge 0.6.0. Those
+# are pulled in automatically as dependencies of xtb; they are recorded here
+# because a change in any of them can shift the interaction energies.
+#
+# Open Babel places the ligand hydrogens and PDB2PQR/PROPKA set the protonation
+# states, so both affect the geometries that reach xtb. scikit-learn governs the
+# random-forest benchmark in Table 1.
+
+name: qmetabind
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.11.18
+
+  # quantum chemistry
+  - xtb=6.8.0
+
+  # structure preparation
+  - openbabel=3.2.1
+  - pdb2pqr=3.8.0
+  - propka=3.5.1
+
+  # cheminformatics
+  - rdkit=2026.09.3
+
+  # numerics, statistics, plotting
+  - numpy=2.4.6
+  - pandas=3.1.2
+  - scipy=1.17.1
+  - scikit-learn=1.9.1
+  - matplotlib=3.11.2

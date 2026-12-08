@@ -1,0 +1,22 @@
+# xTB scratch
+xtbrestart
+xtbtopo.mol
+wbo
+charges
+gfnff_topo
+gfnff_charges
+.xtboptok
+xtbopt.log
+xtbopt.xyz
+
+# OS / editor
+.DS_Store
+__MACOSX/
+*.swp
+.ipynb_checkpoints/
+
+# build / env
+__pycache__/
+*.pyc
+.venv/
+qm_pocket_work/

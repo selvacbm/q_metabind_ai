@@ -1,0 +1,5 @@
+receptor,setting,n_atoms,median,maximum,n_gt_0_5,n_gt_2
+NDM1,defaults,1808,0.0,2.358537894543991,10,6
+NDM1,nodebump/noopt,1808,0.0,0.0,0,0
+VIM2,defaults,1735,0.0,2.3801823459558715,8,6
+VIM2,nodebump/noopt,1735,0.0,0.0,0,0
