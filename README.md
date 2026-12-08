@@ -179,8 +179,9 @@ protonation step.
 
 ## Citation
 
-Sengottiyan S, Rao GSVRK, Saxena J. Enzyme specificity lost: preparation
-artefacts in semiempirical metal–ligand descriptors. *Submitted.*
+Sengottiyan S, Rao GSVRK, Saxena J. Fabricated zinc affinity: preparation
+artefacts in semiempirical metal–ligand descriptors. Submitted to *Computational
+and Theoretical Chemistry*, 2026.
 
 ## Licence
 
