@@ -180,9 +180,7 @@ protonation step.
 ## Citation
 
 Sengottiyan S, Rao GSVRK, Saxena J. Fabricated zinc affinity: preparation
-artefacts in semiempirical metal–ligand descriptors. Preprint, ChemRxiv, 2026. Previously submitted to *Computational
-and Theoretical Chemistry*, 2026.
-
+artefacts in semiempirical metal–ligand descriptors. Preprint, ChemRxiv, 2026.
 ## Licence
 
 Code under MIT (see `LICENSE`). Bioactivity data derive from ChEMBL (CC BY-SA
