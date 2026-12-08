@@ -38,7 +38,7 @@ not superseded work.
 - `diagnostics/` — the three audits reported in the paper.
 - `qm_runs_corrected/` — the geometries actually submitted to xTB.
 - `docs/protocol.md` — the corrected protocol with rationale for each step.
-- `manuscript/` — manuscript, supplementary information and figures.
+- `figures/` — figures written by `scripts/make_figures.py`.
 
 ### What changed in the science
 

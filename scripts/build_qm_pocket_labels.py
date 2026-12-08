@@ -7,7 +7,7 @@ docked poses, with explicit treatment of hydrogens, formal charge and metal-site
 chemistry.
 
 This script implements the corrected protocol described in the accompanying
-manuscript. It also reproduces, for comparison, the naive protocol in which a
+this study. It also reproduces, for comparison, the naive protocol in which a
 pocket is cut from a hydrogen-free crystal structure and every xTB calculation
 is run at the program default net charge of zero.
 

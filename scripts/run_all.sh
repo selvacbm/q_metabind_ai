@@ -11,7 +11,7 @@ PROJECT="${1:?usage: bash scripts/run_all.sh /path/to/q_metabind_ai}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(dirname "$HERE")"
 cd "$ROOT"
-mkdir -p data diagnostics manuscript qm_pocket_work
+mkdir -p data diagnostics figures qm_pocket_work
 
 for tool in xtb obabel pdb2pqr; do
   command -v "$tool" >/dev/null || { echo "ERROR: $tool not on PATH"; exit 1; }
@@ -82,7 +82,7 @@ echo "=============================================================="
 python scripts/make_figures.py --project "$PROJECT" \
     --corrected data/corrected_xtb_labels.csv \
     --benchmark data/rebenchmark_molecule_grouped.csv \
-    --diagnostics diagnostics --outdir manuscript
+    --diagnostics diagnostics --outdir figures
 
 echo
-echo "Done. Results in data/, diagnostics/ and manuscript/."
+echo "Done. Results in data/, diagnostics/ and figures/."

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-make_figures.py — Figures 1-3 and S1-S2 of the manuscript.
+make_figures.py — Figures 1-3 and S1-S2.
 
 Usage:
   python scripts/make_figures.py --project /path/to/q_metabind_ai \
                                  --corrected data/corrected_xtb_labels.csv \
                                  --benchmark data/rebenchmark_molecule_grouped.csv \
                                  --diagnostics diagnostics \
-                                 --outdir manuscript
+                                 --outdir figures
 """
 import argparse, os
 import numpy as np
@@ -50,7 +50,7 @@ def main():
     ap.add_argument("--corrected", default="data/corrected_xtb_labels.csv")
     ap.add_argument("--benchmark", default="data/rebenchmark_molecule_grouped.csv")
     ap.add_argument("--diagnostics", default="diagnostics")
-    ap.add_argument("--outdir", default="manuscript")
+    ap.add_argument("--outdir", default="figures")
     args = ap.parse_args()
     style()
     os.makedirs(args.outdir, exist_ok=True)

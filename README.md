@@ -5,7 +5,7 @@ pocket–ligand interaction descriptors, demonstrated on the metallo-β-lactamas
 NDM-1 (PDB 4HL2) and VIM-2 (PDB 4BZ3).
 
 Every number reported in the paper can be regenerated from this repository with
-`scripts/run_all.sh`. The manuscript itself is not included here.
+`scripts/run_all.sh`.
 
 Sengottiyan S, Rao GSVRK, Saxena J. *Submitted.*
 
@@ -60,7 +60,7 @@ qm_runs_corrected/
   <CHEMBL_ID>/                the five geometries actually submitted to xTB per molecule
 docs/
   protocol.md                 the corrected protocol, step by step, with rationale
-manuscript/
+figures/
   created by scripts/make_figures.py; Figure1-3.png and FigureS1-2.png
   are written here when the pipeline is run
 ```
@@ -124,7 +124,7 @@ python scripts/run_benchmark.py --project PROJ \
 python scripts/make_figures.py --project PROJ \
        --corrected data/corrected_xtb_labels.csv \
        --benchmark data/rebenchmark_molecule_grouped.csv \
-       --diagnostics diagnostics --outdir manuscript
+       --diagnostics diagnostics --outdir figures
 ```
 
 Five GFN2-xTB single points per molecule; corrected pockets run to ~320 atoms, so
