@@ -24,7 +24,7 @@ FOCAL, COMP = "#1F6FB4", "#9AA6B2"
 
 def style():
     plt.rcParams.update({
-        "figure.dpi": 400, "savefig.dpi": 400, "savefig.bbox": "tight",
+        "figure.dpi": 600, "savefig.dpi": 600, "savefig.bbox": "tight",
         "font.size": 9, "axes.labelsize": 9, "axes.titlesize": 9,
         "legend.fontsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
         "axes.spines.top": False, "axes.spines.right": False,
@@ -49,6 +49,7 @@ def main():
     ap.add_argument("--project", required=True)
     ap.add_argument("--corrected", default="data/corrected_xtb_labels.csv")
     ap.add_argument("--benchmark", default="data/rebenchmark_molecule_grouped.csv")
+    ap.add_argument("--naive", default="data/naive_xtb_labels.csv")
     ap.add_argument("--diagnostics", default="diagnostics")
     ap.add_argument("--outdir", default="figures")
     args = ap.parse_args()
@@ -63,9 +64,8 @@ def main():
                            ).xtb_interaction_energy.dropna() * HARTREE_KCAL
     naive_wm = pd.read_csv(os.path.join(qdir, "xtb_interaction_hard100_with_metal.csv")
                            ).xtb_interaction_energy.dropna() * HARTREE_KCAL
-    naive_md = pd.read_csv(os.path.join(args.project, "data",
-                                        "chembl_hard_xtb_metal_comparison.csv")
-                           ).metal_delta_interaction.dropna() * HARTREE_KCAL
+    nai = pd.read_csv(args.naive).dropna(subset=["metal_contribution_kcal"])
+    naive_md = nai.metal_contribution_kcal
 
     # ---------------- Figure 1 ----------------
     fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.6))
@@ -105,34 +105,46 @@ def main():
     fig.tight_layout(); fig.savefig(os.path.join(args.outdir, "Figure1.png")); plt.close(fig)
 
     # ---------------- Figure 2 ----------------
-    fig, ax = plt.subplots(1, 2, figsize=(7.2, 2.8))
-    md = cor.metal_contribution_kcal.dropna()
-    for p, d, c in zip([0, 1], [naive_md, md], [COMP, FOCAL]):
-        ax[0].scatter(rng.normal(p, 0.07, len(d)), d, s=9, color=c, alpha=0.55, lw=0)
-        ax[0].plot([p - 0.24, p + 0.24], [np.mean(d)] * 2, color="#222222", lw=1.8)
+    # Panel b shows BOTH protocols split by receptor. The naive metal term is large
+    # in both enzymes and far larger in NDM-1; correcting the preparation removes it
+    # in VIM-2 and reduces it 3.5-fold in NDM-1.
+    sub = cor.dropna(subset=["metal_contribution_kcal"])
+    fig, ax = plt.subplots(1, 2, figsize=(7.2, 3.0),
+                           gridspec_kw=dict(width_ratios=[1, 1.55]))
+    for p_, d, c in zip([0, 1], [naive_md, sub.metal_contribution_kcal], [COMP, FOCAL]):
+        ax[0].scatter(rng.normal(p_, 0.07, len(d)), d, s=9, color=c, alpha=0.55, lw=0)
+        ax[0].plot([p_ - 0.24, p_ + 0.24], [np.mean(d)] * 2, color="#222222", lw=1.8)
     ax[0].axhline(0, color="#444444", lw=0.8)
     ax[0].set_xticks([0, 1])
-    ax[0].set_xticklabels([f"naive\n(n={len(naive_md)}, "
-                           f"{100 * (naive_md < 0).mean():.0f}% negative)",
-                           f"corrected\n(n={len(md)})"])
+    ax[0].set_xticklabels([f"naive\n($n$ = {len(naive_md)})",
+                           f"corrected\n($n$ = {len(sub)})"])
     ax[0].set_ylabel("metal contribution (kcal mol$^{-1}$)")
-    ax[0].set_title("Uniform artefact replaced by a small term")
-    ax[0].margins(y=0.12); ax[0].set_xlim(-0.5, 1.5); panel_letter(ax[0], "a")
+    ax[0].set_title("Correction removes most of the term")
+    ax[0].margins(y=0.13); ax[0].set_xlim(-0.5, 1.5); panel_letter(ax[0], "a")
 
-    sub = cor.dropna(subset=["metal_contribution_kcal"])
-    labs = []
-    for p, r, nm in zip([0, 1], ["NDM1", "VIM2"], ["NDM-1", "VIM-2"]):
-        d = sub[sub.receptor == r].metal_contribution_kcal
-        ax[1].scatter(rng.normal(p, 0.07, len(d)), d, s=9, color=FOCAL, alpha=0.55, lw=0)
-        ax[1].plot([p - 0.24, p + 0.24], [d.mean()] * 2, color="#222222", lw=1.8)
-        pv = stats.ttest_1samp(d, 0).pvalue
-        labs.append(f"{nm} (n={len(d)})\n$p$ = {pv:.0e}" if pv < 0.01
-                    else f"{nm} (n={len(d)})\n$p$ = {pv:.2f}")
+    groups = [("NDM-1", nai[nai.receptor == "NDM1"].metal_contribution_kcal, COMP),
+              ("VIM-2", nai[nai.receptor == "VIM2"].metal_contribution_kcal, COMP),
+              ("NDM-1", sub[sub.receptor == "NDM1"].metal_contribution_kcal, FOCAL),
+              ("VIM-2", sub[sub.receptor == "VIM2"].metal_contribution_kcal, FOCAL)]
+    pos, labs = [0, 0.85, 2.05, 2.90], []
+    for p_, (nm, v, c) in zip(pos, groups):
+        v = v.values
+        pv = stats.ttest_1samp(v, 0).pvalue
+        ax[1].scatter(rng.normal(p_, 0.07, len(v)), v, s=9, color=c, alpha=0.55, lw=0)
+        ax[1].plot([p_ - 0.22, p_ + 0.22], [v.mean()] * 2, color="#222222", lw=1.8)
+        ptxt = "$p$ < 10$^{-4}$" if pv < 1e-4 else f"$p$ = {pv:.2f}"
+        labs.append(f"{nm}\n($n$ = {len(v)})\n{ptxt}")
     ax[1].axhline(0, color="#444444", lw=0.8)
-    ax[1].set_xticks([0, 1]); ax[1].set_xticklabels(labs)
+    ax[1].set_xticks(pos); ax[1].set_xticklabels(labs)
     ax[1].set_ylabel("metal contribution (kcal mol$^{-1}$)")
-    ax[1].set_title("Corrected term is enzyme-specific")
-    ax[1].margins(y=0.12); ax[1].set_xlim(-0.5, 1.5); panel_letter(ax[1], "b")
+    ax[1].set_title("Most of it is artefact in both enzymes")
+    ax[1].margins(y=0.19); ax[1].set_xlim(-0.55, 3.45)
+    yl = ax[1].get_ylim()
+    for x0, x1, t in ((pos[0], pos[1], "naive"), (pos[2], pos[3], "corrected")):
+        ax[1].annotate(t, xy=((x0 + x1) / 2, yl[1]), xytext=(0, -1),
+                       textcoords="offset points", ha="center", va="top",
+                       fontsize=7, color="#555555")
+    panel_letter(ax[1], "b", dx=-0.12)
     fig.tight_layout(); fig.savefig(os.path.join(args.outdir, "Figure2.png")); plt.close(fig)
 
     # ---------------- Figure 3 ----------------
